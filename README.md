@@ -1,5 +1,7 @@
 # Pivot Gray codes for arbitrarily rooted spanning arborescences of chordal graphs
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25143283.svg)](https://doi.org/10.5281/zenodo.25143283)
+
 [![Lean 4](https://img.shields.io/badge/Lean%204-v4.33.1-4B5563)](lean/lean-toolchain)
 
 **Yuanhongde Wang** · [Preprint](paper/main.pdf) · [LaTeX](paper/main.tex) · [Formal proof](lean/IntervalPivot.lean) · [Verification review](verification/REVIEW.md)
