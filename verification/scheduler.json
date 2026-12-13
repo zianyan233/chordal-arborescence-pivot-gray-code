@@ -1,0 +1,8 @@
+{
+  "cases": 369,
+  "trees_per_direction": 108785,
+  "primitive_edges": 108416,
+  "setup_charge": 43971,
+  "training_charge": 52714,
+  "unary_path_vertices": 25000
+}

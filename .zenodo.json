@@ -1,0 +1,20 @@
+{
+  "title": "Pivot Gray codes for arbitrarily rooted spanning arborescences of chordal graphs",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "For any connected chordal graph with every edge available in both directions and any prescribed root, we generate every spanning arborescence exactly once. Consecutive outputs change one parent. After the first full array the generator emits only edits, in O(n+m+τ) total time and O(n²) words, where τ is the number of trees. This answers the arbitrary-root question for proper interval digraphs in Liu and Wong’s Section 5; it does not claim a cyclic ordering or arbitrary digraphs.",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "keywords": [
+    "Gray codes",
+    "chordal graphs",
+    "spanning arborescences",
+    "Lean 4"
+  ]
+}

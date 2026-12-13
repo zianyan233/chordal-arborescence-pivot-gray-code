@@ -1,0 +1,71 @@
+{
+  "total": {
+    "labelled_graphs": 33867,
+    "chordal": 19048,
+    "connected_chordal": 13884,
+    "rooted_inputs": 202013,
+    "disconnected_roots": 37982,
+    "trees_per_direction": 3320562,
+    "pivots_per_direction": 3237890,
+    "rejected_connected_nonchordal": 81359
+  },
+  "by_n": {
+    "1": {
+      "labelled_graphs": 1,
+      "chordal": 1,
+      "connected_chordal": 1,
+      "rooted_inputs": 1,
+      "disconnected_roots": 0,
+      "trees_per_direction": 1,
+      "pivots_per_direction": 0
+    },
+    "2": {
+      "labelled_graphs": 2,
+      "chordal": 2,
+      "connected_chordal": 1,
+      "rooted_inputs": 4,
+      "disconnected_roots": 2,
+      "trees_per_direction": 2,
+      "pivots_per_direction": 0
+    },
+    "3": {
+      "labelled_graphs": 8,
+      "chordal": 8,
+      "connected_chordal": 4,
+      "rooted_inputs": 24,
+      "disconnected_roots": 12,
+      "trees_per_direction": 18,
+      "pivots_per_direction": 6
+    },
+    "4": {
+      "labelled_graphs": 64,
+      "chordal": 61,
+      "connected_chordal": 35,
+      "rooted_inputs": 256,
+      "disconnected_roots": 104,
+      "trees_per_direction": 464,
+      "pivots_per_direction": 324,
+      "rejected_connected_nonchordal": 12
+    },
+    "5": {
+      "labelled_graphs": 1024,
+      "chordal": 822,
+      "connected_chordal": 541,
+      "rooted_inputs": 5120,
+      "disconnected_roots": 1480,
+      "trees_per_direction": 27625,
+      "pivots_per_direction": 24920,
+      "rejected_connected_nonchordal": 935
+    },
+    "6": {
+      "labelled_graphs": 32768,
+      "chordal": 18154,
+      "connected_chordal": 13302,
+      "rooted_inputs": 196608,
+      "disconnected_roots": 36384,
+      "trees_per_direction": 3292452,
+      "pivots_per_direction": 3212640,
+      "rejected_connected_nonchordal": 80412
+    }
+  }
+}

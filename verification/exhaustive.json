@@ -1,0 +1,75 @@
+{
+  "exhaustive": {
+    "ordered_graphs": 625,
+    "connected": 197,
+    "rooted_inputs": 4081,
+    "disconnected_rooted": 2806,
+    "trees_each_direction": 898411,
+    "pivots_each_direction": 897136,
+    "interior_root_trees": 639776
+  },
+  "by_n": {
+    "1": {
+      "ordered_graphs": 1,
+      "connected": 1,
+      "rooted_inputs": 1,
+      "disconnected_rooted": 0,
+      "trees_each_direction": 1,
+      "pivots_each_direction": 0
+    },
+    "2": {
+      "ordered_graphs": 2,
+      "connected": 1,
+      "rooted_inputs": 4,
+      "disconnected_rooted": 2,
+      "trees_each_direction": 2,
+      "pivots_each_direction": 0
+    },
+    "3": {
+      "ordered_graphs": 5,
+      "connected": 2,
+      "rooted_inputs": 15,
+      "disconnected_rooted": 9,
+      "trees_each_direction": 12,
+      "pivots_each_direction": 6,
+      "interior_root_trees": 4
+    },
+    "4": {
+      "ordered_graphs": 14,
+      "connected": 5,
+      "rooted_inputs": 56,
+      "disconnected_rooted": 36,
+      "trees_each_direction": 124,
+      "pivots_each_direction": 104,
+      "interior_root_trees": 62
+    },
+    "5": {
+      "ordered_graphs": 42,
+      "connected": 14,
+      "rooted_inputs": 210,
+      "disconnected_rooted": 140,
+      "trees_each_direction": 1840,
+      "pivots_each_direction": 1770,
+      "interior_root_trees": 1104
+    },
+    "6": {
+      "ordered_graphs": 132,
+      "connected": 42,
+      "rooted_inputs": 792,
+      "disconnected_rooted": 540,
+      "trees_each_direction": 35754,
+      "pivots_each_direction": 35502,
+      "interior_root_trees": 23836
+    },
+    "7": {
+      "ordered_graphs": 429,
+      "connected": 132,
+      "rooted_inputs": 3003,
+      "disconnected_rooted": 2079,
+      "trees_each_direction": 860678,
+      "pivots_each_direction": 859754,
+      "interior_root_trees": 614770
+    }
+  },
+  "cube_paths": 1164
+}

@@ -1,0 +1,12 @@
+I/O wait 0.0 % [121, 0, 38, 736, 0, 0, 1, 6]
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+
+real	0m9.676s
+user	0m8.917s
+sys	0m0.760s
+I/O wait 0.0 % [87, 0, 0, 798, 0, 0, 0, 14]
+
+real	0m1.461s
+user	0m1.038s
+sys	0m0.428s
+77 probes.txt

@@ -1,0 +1,598 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{26,71,95}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+  pdfauthor={Yuanhongde Wang},
+  pdftitle={Pivot Gray codes for arbitrarily rooted spanning arborescences of chordal graphs}]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\tr}{\mathcal T}
+\newcommand{\Child}{\mathcal A}
+\title{\bfseries Pivot Gray codes for arbitrarily rooted\\spanning arborescences of chordal graphs}
+\author{Yuanhongde Wang}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given a chordal graph and any vertex $r$, orient its spanning trees
+toward $r$. We list the trees exactly once, changing just one parent
+at each step. After the initial parent array the algorithm emits
+single edits. For $n$ vertices, $m$ edges and $\tau$ trees the total
+time is $O(n+m+\tau)$ and the space is $O(n^2)$ words.
+In particular the root of a proper interval graph need not be at an
+end of the interval order. The construction contracts a simplicial
+vertex onto its chosen parent. The inverse images are Boolean cubes
+whose dimensions can change along the list. A parity rule joins the
+cubes, and an exchange bound lets the generator learn its boundary
+data during enumeration rather than by an exponential preliminary pass.
+\end{abstract}
+
+\section{The root is part of the input}
+
+For a finite simple undirected graph $G$, replace each edge by both arcs. A
+spanning in-arborescence with root $r$ has one outgoing arc
+$u\to p(u)$ at every $u\ne r$, and every parent chain ends at $r$.
+We write $p(r)=r$ as padding, not as a loop. A \emph{pivot} changes
+one value $p(u)$, $u\ne r$, and must leave a valid arborescence.
+An undirected exchange of incident edges need not be a directed
+pivot: it can reverse the orientation of a long path.
+
+Liu and Wong~\cite[Theorems 4.8--4.9 and \S5]{LW} give a generator
+for proper interval graphs rooted at the leftmost interval and ask
+whether efficient pivot generation is possible at an arbitrary root.
+Their convention, used here, is that the input digraph is symmetric.
+We give a positive answer on the larger class of chordal graphs.
+
+\begin{theorem}\label{main}
+Let $G$ be a chordal graph with $n\ge1$ labelled vertices, $m$ edges,
+a prescribed vertex $r$, and $\tau$ spanning trees. There is a pivot
+Gray path listing every in-arborescence rooted at $r$ once. Given the
+edge list, the algorithm uses $O(n+m+\tau)$ total time and $O(n^2)$
+words of space. It needs polynomial time to the first output and
+has polynomial worst-case delay.
+\end{theorem}
+
+We use a word RAM with words of $\Theta(\log(n+2))$ bits large
+enough for array indices. If $G$ is disconnected the list is empty.
+Otherwise output the initial parent array, then one triple
+$(u,\text{old},\text{new})$ per pivot. This is constant amortized
+generation time apart from reading the input and writing the initial
+array. Printing a fresh $n$-entry array at every step costs
+$\Omega(n\tau)$, and is not the output model of the theorem.
+We do not require a pivot joining the last tree to the first, or
+claim an algorithm for arbitrary digraphs.
+
+\paragraph{Elimination.}
+A perfect elimination order ends at $r$ if each earlier vertex $x$ has
+a clique $N_x$ of later neighbors and the last vertex is $r$.
+Maximum cardinality search starting with $r$ gives such an order on
+reversing its selection sequence, in $O(n+m)$ time~\cite{TY}.
+Each suffix is connected: a path through a deleted vertex can shortcut
+between its neighbors. Thus $N_x$ is nonempty for every nonroot.
+For proper intervals no search is necessary given an interval order:
+in a common order of left and right endpoints, if $i<j<k$ and $ik$
+is an edge then $ij,jk$ are edges. Delete from the left up to,
+but not including, $r$, and then from the right down to $r$.
+Every deleted extreme is simplicial. Equal intervals cause no problem.
+
+\section{Contraction and its inverse}
+
+Work in one suffix, with first vertex $x$, later neighbors
+$N=N_x$, $d=\card{N}$, and remaining graph $H$. Write
+$\tr(H)$ for the trees oriented toward $r$ and $M=\card{\tr(H)}$.
+An \emph{arm} consists of all trees with a given $p(x)=t\in N$.
+For $T\in\tr(H)$ let
+\[
+  \Child_t(T)=\{u\in N\setminus\{t\}:p_T(u)=t\}.
+\]
+The exclusion of $t$ matters if $t=r$. For $U\subseteq\Child_t(T)$
+write $[T,t,U]$ for the tree obtained by adding $x\to t$ and replacing
+$u\to t$ by $u\to x$ for $u\in U$.
+
+\begin{lemma}\label{lift}
+The map $(T,U)\mapsto[T,t,U]$ is a bijection onto the $t$-arm.
+For fixed $T$ a one-bit toggle is a pivot. If $T,T'$ differ at
+owner $u$, their allowed sets agree off $u$. Lifts with masks
+agreeing off $u$ also differ at exactly $u$.
+\end{lemma}
+\begin{proof}
+A redirected parent chain reaches $t$ via $x$ rather than directly.
+Conversely, delete $x$ and send each former child of $x$ to $t$.
+A child is a neighbor of $x$ different from $t$, so this replacement
+is allowed by the clique property. The shortened chains still reach
+$r$, and the former children determine $U$ uniquely. For the last
+assertion, only $u$ can change; equality at $u$ would make the two
+lifts identical and hence give the same contraction.
+\end{proof}
+
+Thus each fibre is the cube on $\Child_t(T)$. A nonempty set of
+coordinates gives an even number of cube vertices. A Hamilton path
+through it has endpoints of opposite mask parity. In particular one
+cannot simply enter and leave every cube with the empty mask.
+
+\begin{lemma}\label{vary}
+If $d\ge3$, $\Child_t$ is not a constant nonempty set on $\tr(H)$.
+\end{lemma}
+\begin{proof}
+Suppose $p_T(u)=t$ is forced for some $u\in N\setminus\{t\}$.
+Take $w\in N\setminus\{u,t\}$. If $w$ is outside the subtree of
+$u$ in $T$, change $u\to w$. Otherwise change $u\to w$ and
+$w\to t$ simultaneously. The latter replaces the route through
+$u$ by a route through $w$ to the old parent of $u$; every chain
+still reaches the root. Both cases contradict the forced choice.
+The simultaneous change constructs a different member of $\tr(H)$,
+not a step of the output path.
+\end{proof}
+
+\section{A path through changing cubes}\label{cubes}
+
+Fix an arm and an order $T_1,\ldots,T_M$ of the child trees by pivots.
+Put $A_i=\Child_t(T_i)$. Prescribe the entrance mask at $T_1$
+and the exit mask at $T_M$, each empty or a singleton in its allowed
+set. At each boundary the two masks must agree off the owner
+of the child pivot.
+
+\begin{lemma}\label{join}
+The arm can be traversed, fibre by fibre, with the prescribed masks,
+provided that if all $A_i$ are equal and nonempty, the parities of
+the two prescriptions differ by $M\bmod 2$. Every fibre entrance
+and exit has size at most two.
+\end{lemma}
+\begin{proof}
+An empty cube of coordinates has one vertex with mask $\varnothing$.
+Within each other fibre require exit parity opposite to entrance
+parity. If $A_M\ne\varnothing$, let $\ell$ be the length of the
+terminal constant run of the $A_i$, and set
+\[
+  \beta=(\card{\text{prescribed exit}}+\ell)\bmod2.
+\]
+If $A_M=\varnothing$, set $\beta=0$.
+At a boundary with $A_i=A_{i+1}$ use a common mask of the required
+exit parity, empty for even and any singleton for odd. At an unequal
+boundary, one set is the other plus the changed owner $u$.
+The left mask has its required exit parity. Give the right mask
+parity $\beta$ if $A_{i+1}$ is nonempty and zero otherwise.
+Use an empty mask or a singleton of the desired parity on the smaller
+side; copy it to the larger side and add $u$ precisely if the two
+parities differ. This realizes both parities and agrees off $u$.
+
+The last change into a nonempty terminal run forces entrance
+parity $\beta$, so after $\ell$ complements the prescribed exit has
+the correct parity. With no change, this is exactly the hypothesis.
+An empty final set requires no parity choice. Crucially, the same
+$\beta$ works at \emph{every} change into a nonempty set: the
+generator need not recognize which change is last.
+
+It remains to realize each nontrivial fibre. Its sparse endpoints
+differ in one or three bits since their parities differ and both
+sizes are at most two. Translate the initial mask to zero by symmetric
+difference. On the differing coordinates use $0,1$, or
+\[
+  000,\ 001,\ 011,\ 010,\ 110,\ 100,\ 101,\ 111.
+\]
+For successive vertices of this small path, traverse the remaining
+coordinates in binary reflected Gray order and reverse order
+alternately. Between blocks change only the indicated differing bit.
+The number of blocks is even; the other coordinates return to their
+initial values. This lists every mask once with the required endpoints.
+Lemma~\ref{lift} now gives all the boundary pivots as well.
+\end{proof}
+
+\paragraph{Local cost.}
+For $a=\card{A_i}>0$ the small path and the reflected scans cost
+$O(2^a)$ time and $O(a+1)$ temporary words. One can generate the
+reflected flip word on $h$ bits by the recursion $R_0$ empty and
+$R_h=R_{h-1},h,R_{h-1}$, of linear cost in its output length.
+The reference program uses focus pointers instead: start with
+$z_j=j$ for $0\le j\le h$. Read $b=z_0$, reset $z_0=0$, stop if
+$b=h$, and otherwise set $z_b=z_{b+1}$, $z_{b+1}=b+1$ and toggle
+coordinate $b$ (zero based). To verify the rule, start a segment with
+$z_i=i$ for $i<h$ and $z_h=s\ge h$. Inductively the lower
+$h-1$ bits emit $R_{h-1}$ and leave $z_0=h-1$; the next flip
+moves $s$ to $z_{h-1}$ and resets $z_h=h$. A second lower
+segment leaves $z_0=s$ and $z_i=i$ for $1\le i\le h$.
+The zero-bit case emits nothing. No counter of exponential range
+is needed.
+
+\section{Choosing compatible ends}\label{ends}
+
+Each suffix has a forward path and a backward path whose endpoint
+trees are interchanged. Their interior orders need not be literal
+reverses. Start with the singleton root. Suppose the forward child
+endpoints are $F,L$. Choose $t_1$ with $\Child_{t_1}(L)=\varnothing$:
+the forest induced by $N$ in $L$ has a vertex with no child there.
+Put all remaining neighbors after $t_1$ in a fixed order.
+
+In the forward path traverse arms $t_1,\ldots,t_d$, alternating
+forward and backward child orders, starting forward. At every seam
+use empty masks on both sides: the child tree is the same and only
+$x$ changes parent. The first tree is $[F,t_1,\varnothing]$.
+The terminal child tree is $Z=L$ for odd $d$, $Z=F$ otherwise.
+At the last tree prescribe an empty mask unless $M$ is odd and
+$\Child_{t_d}(Z)$ is nonempty, in which case prescribe a fixed
+singleton of it. Traverse arms in reverse order, with opposite
+child directions and interchanged outer prescriptions, to obtain
+the backward path.
+
+For $d=1$ the mask is always empty and the parent is fixed.
+For $d=2$ the first arm has an empty endpoint coordinate set.
+In the second arm, if its set is constant nonempty, the last mask
+has parity $M\bmod2$, exactly what Lemma~\ref{join} requires.
+For $d\ge3$ Lemma~\ref{vary} removes that proviso entirely.
+This reasoning also applies with endpoints interchanged.
+By induction and the bijection of Lemma~\ref{lift}, both paths are
+repetition-free, exhaustive and have the asserted endpoint trees.
+This proves the combinatorial part of Theorem~\ref{main}.
+
+\paragraph{A smallest obstruction to naive sewing.}
+In a triangle with root $r$ and other vertices $x,u$, delete $x$.
+The child tree has $u\to r$. The arm $x\to u$ is a singleton.
+The arm $x\to r$ must traverse a one-bit cube, first with $u\to r$
+and then $u\to x$. Requiring a zero mask at the final exit as well
+would fail even here.
+
+\section{Preprocessing and learning the boundary data}\label{learning}
+
+\paragraph{Compressing unary layers.}
+Keep the $k$ branching vertices ($d\ge2$) in elimination order,
+numbered $1,\ldots,k$ from outermost to innermost. Write their labels
+as $x_j$, their later neighborhoods as $N_j$, and $d_j=\card{N_j}$.
+A skipped unary layer has a fixed parent \emph{in its own suffix};
+an earlier layer may still redirect that vertex.
+Store its baseline parent but give it no generator frame.
+Let $M_j$ count the trees of the suffix starting at $x_j$, and put
+$M_{k+1}=1$. Then $M_1=\tau$ (also for $k=0$) and
+\begin{equation}\label{growth}
+ M_j\ge d_j M_{j+1}\ge2 M_{j+1},
+ \qquad d_j\le k-j+2.
+\end{equation}
+The growth bound uses the empty mask in every fibre. The degree
+bound on $d_j$ follows because in the clique $N_j$ all but the last
+two vertices must be later branching vertices.
+
+Let $C=\bigcup_j(\{x_j\}\cup N_j)$. Then $\card C\le3k$:
+in each $N_j$ at most two vertices are not branching vertices.
+Every edit concerns labels in $C$. Endpoint tables for the
+$k+1$ suffixes need only coordinates in $C$, using a sentinel for
+a fixed parent outside $C$. Unary parents outside the tables are
+restored from the baseline when printing the initial tree.
+
+\paragraph{Parity without large integers.}
+Every edge on a cycle of a chordal graph belongs to a triangle:
+a shortest cycle containing the edge would otherwise have a chord
+yielding a shorter one. Every triangle is in $C$ by its earliest vertex.
+Consequently every edge with an endpoint outside $C$ is a bridge,
+also in a suffix containing that edge. After removing these bridges,
+the number of spanning trees is the product of the tree counts of
+the remaining components. Indeed every bridge must be taken, and
+collapsing the components leaves a tree.
+Thus it suffices to compute the product over the components induced
+on the remaining core, with isolated vertices contributing one.
+By the matrix-tree theorem, Gaussian elimination on reduced Laplacians
+over $\bits$ gives all suffix parities in $O(k^4)$ time and
+$O(k^2)$ reusable words. This is the only tree-count information needed.
+The initial arrays, component searches and endpoint tables take
+$O(n+m+k^4)$ time altogether. Section~\ref{ends} constructs
+the endpoints without knowing any interior order.
+
+\paragraph{What an observer records.}
+For layer $j$ we need, for each $t\in N_j$ and each child direction,
+the parity of the terminal constant run of $\Child_t$.
+Observe the child edits \emph{before} the layer transforms them.
+Keep the parity of the number of child trees seen, initially one,
+and a zero-initialized mark for each $t$. On $u:a\to b$ with
+$u\in N_j$, overwrite the marks for $a,b$ that belong to $N_j$
+by the current parity. Then in all cases complement the counter.
+This records just the number of trees before the last change of
+each allowed set, modulo two. Subtracting the mark from the child
+count parity gives the required run parity. Each edit costs $O(1)$.
+
+The first actual visit to every branching layer is forward.
+Its first arm uses a forward child traversal ending with an empty
+coordinate set, so it needs no run information. Observe that traversal
+to obtain the forward marks. We must also obtain backward marks,
+since the backward child path need not be the reverse of the forward
+one. Replaying recursively at every invocation would not justify
+constant amortized cost. The following bound permits a single
+additional traversal per layer, after its dependencies are ready.
+
+\begin{lemma}\label{third}
+Consider a suffix whose first branching vertex is $x$ with $d\ge2$
+later neighbors. Let $M$ count its trees and $a$ those in a particular
+$x\to t$ arm. Then $(d+1)a\le2M$.
+\end{lemma}
+\begin{proof}
+Omit the unary prefix and forget the unique orientations toward the
+root. The arm is a \emph{subset} of the trees containing $xt$: the
+edge might also be oriented $t\to x$. We bound the larger set.
+Denote its size by $b$.
+
+For each such tree remove $xt$. For each of the $d-1$ other neighbors
+$w$, exactly one of $xw,tw$ crosses the resulting cut, and both
+edges exist. Insert the crossing edge. The new tree avoids $xt$.
+Given that tree and which of $x,t$ was incident with the inserted
+edge, we recover that edge as the first edge toward the other endpoint
+on the unique $x$--$t$ path. Removing it and restoring $xt$ recovers
+the source and the label $w$. Thus $(d-1)b\le2(M-b)$ and
+$(d+1)a\le(d+1)b\le2M$.
+\end{proof}
+
+\paragraph{Scheduling the backward pass.}
+If the child is a singleton the backward run parities are one.
+Otherwise its first arm ends at the first edit owned by its own
+branching vertex: this is the seam into its second arm. By then,
+the child has completed the learning for its own first arm, and all
+deeper tables are ready by induction. At that seam start a separate
+backward child generator on the completed tables, from the stored
+endpoint. Advance it by at most three requests for the next edit per
+actual forward child edit, including that seam, until exhausted.
+For this child, $M-a$ forward edits remain including the seam.
+The backward pass needs $M-1$ edits and one termination test.
+Lemma~\ref{third} gives $3(M-a)\ge M$.
+
+This extra generator, called the shadow, never starts another shadow.
+In the actual recursion a deeper shadow is finished before the next
+outer one can start, since the latter starts only at the child's
+first seam. Thus at most one additional generator is live.
+All later visits to a trained layer use its tables directly.
+The paths are deterministic given the tables: order ties by elimination
+position, initialize coordinate lists in that order, append a newly
+allowed bit and delete a lost bit without reordering the others.
+Take the first available bit for a boundary singleton. Hence observed
+orders are exactly the orders replayed at later visits.
+
+\section{Routing an edit without scanning all layers}\label{routing}
+
+A child generator sends parent changes, not entire trees. An arm holds
+its current target $t_j$, the current allowed list $A$, a sparse
+entrance mask, and a bit array for traversing a fibre. On receiving
+a raw edit $u:a\to b$, the layer knows how $A$ will change:
+remove $u$ if $u\in N_j,\ a=t_j$, add it if $u\in N_j,\ b=t_j$,
+and otherwise leave $A$ unchanged. Use Lemma~\ref{join} to choose
+the old exit mask $D$ and next entrance mask $E$. First finish the
+old cube, sending its internal toggles to earlier layers. Then update
+the list and send the one edit
+\begin{equation}\label{edit}
+  u:\ \begin{cases}x_j&u\in D\\a&u\notin D\end{cases}
+     \ \longrightarrow\
+     \begin{cases}x_j&u\in E\\b&u\notin E.\end{cases}
+\end{equation}
+Its endpoints differ by Lemma~\ref{lift}. At child exhaustion finish
+the last cube at its prescribed exit. Before a seam, pop this arm,
+send the change of $x_j$ to the next target, then initialize that
+arm from the corresponding child endpoint table.
+
+\paragraph{The two indices.}
+Callbacks through every live layer would cost too much. Maintain:
+\begin{enumerate}
+\item a doubly linked list in increasing depth of layers with
+nonempty $A$ or a live observer, with a deep sentinel; and
+\item for each ordered pair of core labels $(u,b)$, a stack of layers
+with $u\in N_j$ and $t_j=b$, deepest first. On entering an arm push
+$j$ for each $u\in N_j$ and store its previous top in the frame's
+row indexed by $u$. On leaving, restore the tops.
+\end{enumerate}
+Frame lifetimes are nested. A layer missing from the first index
+has empty old mask and no observer. It is transparent unless the
+new parent $b$ makes $u$ eligible, precisely the test of the second
+index. In particular an old eligible assignment cannot disappear
+at a skipped layer.
+
+\paragraph{Cursors.}
+Keep a linked-list ceiling and a stack cursor for $(u,b)$ restricted
+to earlier layers. At an arm seam the sending arm has been popped
+and all deeper arms have closed: use the sentinel and global stack top.
+For a toggle emitted by layer $j$ use $j$ itself as ceiling (its cube
+is nonempty). If the new parent is $t_j$, use its saved previous
+top for $u\in N_j$. If it is $x_j$, the global top for $(u,x_j)$
+is already earlier than $j$, since a target must be later in
+elimination order than its layer.
+
+Take the deeper of the linked predecessor and the stack cursor.
+If neither exists, output the edit. Otherwise process the selected
+layer $i$ as in~\eqref{edit}. If the cursor is $i$, advance it via
+the saved previous top. If the new parent is redirected to $x_i$,
+reset the cursor to the global top for $(u,x_i)$, again necessarily
+earlier than $i$. The owner never changes. Targets and stack links
+of earlier arms remain fixed throughout the processing of this edit.
+
+There is a linked-list subtlety. The internal toggles of $i$ may
+themselves change the activity of earlier layers. When $i$ was linked,
+keep it linked through its internal toggles and consult its
+\emph{updated} neighbors afterwards. If it remains linked it becomes
+the new ceiling; if not, unlink it and retain the old ceiling.
+If $i$ was unlinked, it had no internal toggles. It can be inserted
+directly before the old ceiling because no linked layer intervened.
+This proves the cursor invariant by induction, including activations
+from empty fibres. A stack of suspended procedures implements these
+operations: a final edit is delivered directly to the consumer,
+not copied through the dormant call frames.
+
+\paragraph{Event order.}
+For reference, the two procedures below specify the suspension points.
+An invocation of \textsc{send} can interrupt another invocation when it
+finishes a nonempty cube at an earlier layer. The triple carried by
+the outer invocation is then pending, not yet visible to the consumer.
+\begin{center}
+\begin{minipage}{.96\linewidth}\small
+\noindent\textsc{Walk}$(j,\text{direction})$\\
+\quad If $j=k+1$, return.\\
+\quad For each arm in the prescribed order:\\
+\qquad Initialize the arm at its stored entry; attach indices.\\
+\qquad \textsc{Walk}$(j+1,\text{alternating child direction})$.\\
+\qquad Finish any observation; flush the last cube to its exit.\\
+\qquad Pop indices; if there is a next arm, \textsc{send} its seam.\\[4pt]
+\textsc{Send}$(\text{source},u,a,b)$\\
+\quad Initialize the ceiling and the $(u,b)$ cursor.\\
+\quad While there is an earlier candidate $i$ in either index:\\
+\qquad Record $(u,a,b)$ if observing; advance any matching cursor.\\
+\qquad Compute $D,E$; flush the old cube to $D$ using nested sends.\\
+\qquad Install the new allowed list and $E$; update the linked list.\\
+\qquad Translate the triple by~\eqref{edit}; reset the cursor if $b$ changed.\\
+\quad Deliver $(u,a,b)$ to this engine's consumer.
+\end{minipage}
+\end{center}
+A shadow has its own indices and sends only to the backward observer.
+Initializing a child traversal emits no seam: by construction the stored
+entry is already the current tree on the child side of the contraction.
+Thus there is a single initial full array, not one at every recursive call.
+
+\section{Cost of the stream}\label{cost}
+
+First ignore training and consider one run with known boundary
+bits. A \emph{primitive} edit is created at an arm seam or as a
+toggle internal to a cube. By~\eqref{edit} each primitive eventually
+produces exactly one output edit, though it can be preceded by new
+edits at earlier layers. This distinction is important: counting every
+child edit again at every ancestor would not give the claimed bound.
+
+\paragraph{Setup.}
+One invocation at layer $j$ has $d_j$ arms. Each costs $O(d_j)$
+to initialize and close: scan the stored endpoint on $N_j$, set up
+the coordinate list and push or pop its stack entries. The bit arrays
+are allocated once and reused; only the sparse terminal mask must
+be cleared. The number of invocations is
+$c_j=\prod_{i<j}d_i$. By~\eqref{growth},
+\begin{equation}\label{setup}
+ \sum_{j=1}^k c_j d_j^2
+ \le \tau\sum_{j=1}^k \frac{d_j}{2^{k-j}}
+ \le \tau\sum_{h=0}^{\infty}\frac{h+2}{2^h}
+ =6\tau .
+\end{equation}
+Calls to the trivial child are covered by this sum when $k>0$.
+
+\paragraph{Nonempty cubes and jumps.}
+A visit with nonempty old coordinates is charged to that old
+fibre. A visit to a previously empty, unobserved layer must be an
+activation and is charged to the new nonempty fibre. A fibre
+can bear at most one charge of each kind, including its terminal
+flush in place of a departing child edit. For a fibre with $a>0$
+coordinates even a scan of its coordinate list, its entire Gray
+traversal and the local work at its ends cost
+$O(2^a)=O(2^a-1)$, not counting suspended calls on other layers.
+Charge this to its $2^a-1$ primitive edits.
+In the router there is one final unsuccessful lookup per primitive
+and constant pointer work per visited layer apart from these charges.
+For an explicit count, let $z_j=M_j-d_j M_{j+1}$ be the number
+of internal cube edits in one call. The primitive count satisfies
+\[
+  P_{k+1}=0,\qquad
+  P_j=(d_j-1)+z_j+d_jP_{j+1}=M_j-1.
+\]
+The identity follows by substitution. The work after initialization
+is therefore $O(\tau)$ for the run with known boundary bits.
+
+\paragraph{Learning and shadows.}
+A live observer on layer $j$ adds constant work per raw edit of
+one child traversal, including visits to empty layers. All such
+child sizes sum to
+\[
+ \sum_{j=1}^k M_{j+1}\le \tau\sum_{j=1}^k2^{-j}\le\tau-1,
+\]
+where the last inequality uses $\tau\ge2^k$. Each shadow is a
+single traversal on a suffix with all its required bits known.
+Applying~\eqref{setup} and the primitive count to that suffix
+bounds its work by $O(M_{j+1})$ apart from initializing reusable
+arrays. Even allocating $O(k^2)$ words afresh for each of at most
+$k$ sequential shadows costs only $O(k^3)$ total.
+The observer tables and initial engine add $O(k^2)$.
+The polynomial terms are absorbed because $k^4\le21\cdot2^k$
+(check $k\le6$, then $(1+1/k)^4\le(7/6)^4<2$).
+Together with preprocessing the total is $O(n+m+\tau)$.
+
+\paragraph{Space and delay.}
+Store the input, baseline and elimination order, the tables,
+two engines and the stack of suspended procedures. A chain of
+nested toggles has strictly decreasing layer numbers. Inside one
+cube only the current focus array, coordinate list and masks are
+needed. There are $O(k)$ suspended frames with $O(k)$ words each
+per engine. Thus the space is $O(n+m+k^2)=O(n^2)$ words.
+
+For clarity, the total-time argument does not hide a preliminary
+scan of all trees. Before the first output only the polynomial
+preprocessing is performed. In a run without shadows a descent
+through ordinary child calls has depth at most $k$; every branching
+call emits a seam before returning. Between two consecutive
+primitive creations, a completed call can ascend through at most
+$k$ ancestors before a new seam, a nonempty flush, a fresh descent
+or termination. An empty flush is constant work. In processing
+an edit, the router scans at most $k$ eligible layers before either
+delivering the edit or starting a nonempty flush. Such a flush
+emits a primitive before it can return. Nested flushes have strictly
+decreasing layer indices, and the local work up to a next cube
+toggle is polynomial in $k+1$. Consequently between outputs only
+polynomially many local operations are possible: resumptions can
+pop only the bounded stack of pending procedures, and a descent
+into a fresh nontrivial traversal or flush cannot complete silently.
+Each observer operation adds at most three requests to a shadow
+with this same polynomial bound and no nested shadow.
+This proves the delay claim and concludes Theorem~\ref{main}.
+
+\section{Verification boundary}
+
+The accompanying Lean development treats an arborescence first as
+a parent function without a nonempty closed set of nonroots, then
+proves the equivalence with iteration reaching the prescribed root.
+It constructs a nonempty-path certificate by disjoint concatenation
+and extracts a duplicate-free list. The theorems
+\texttt{proper\_intervals} and \texttt{chordal\_root} verify the
+complete pivot listing for common endpoint orders and for graphs
+admitting a perfect elimination order, respectively. The latter
+order need not end at the given root. Its proof protects the root
+when choosing a simplicial vertex. To see why this works, more
+generally protect any proper clique $Q$. If an available simplicial
+vertex $v$ lies in $Q$ and is not universal, recurse after deleting
+$v$ while protecting the clique of its remaining neighbors. The
+vertex found is not adjacent to $v$ and hence is still simplicial
+in the old graph and outside $Q$. A universal simplicial vertex
+makes the graph complete.
+
+The cut proof \texttt{Cuts.two\_preimages} checks the exchange
+inequality. Theorems \texttt{Cuts.schedule} and \texttt{Ledger.bill}
+check the shadow capacity and the arithmetic of the setup, primitive
+and observer recurrences. The terminal parity identity is also formalized.
+The formal cube proof uses recursive splitting; it need not produce
+the same interior order as the implementation. The use of maximum
+cardinality search, the matrix-tree theorem, the identification of
+undirected spanning trees with their unique orientations, the
+implementation invariants and the word-RAM cost analysis are
+ordinary mathematical arguments, not an end-to-end verified running
+time bound on the program.
+
+Independent Pr\"ufer decoding tested all $625$ nondecreasing
+right-endpoint arrays with $i\le R_i<n$ through seven vertices,
+over all roots. Each direction gave $898{,}411$ trees. A separate
+test of all $33{,}867$ labelled simple graphs on one to six vertices
+uses induced cycles to recognize the chordal class, checking
+$3{,}320{,}562$ trees per direction. These totals overlap and are
+not counts of different isomorphism types. A slower implementation
+materializing every child list and inspecting its final run directly
+also agreed edit for edit on $369$ selected inputs.
+These checks test the code, not the asymptotic theorem.
+
+\begin{thebibliography}{9}
+\bibitem{LW}
+B. Liu and D. Wong.
+Generating pivot Gray codes for spanning arborescences of complete
+digraphs and split digraphs in constant amortized time.
+Preprint, 2026.
+\href{https://arxiv.org/abs/2610.37783v1}{arXiv:2610.37783v1}.
+
+\bibitem{TY}
+R. E. Tarjan and M. Yannakakis.
+Simple linear-time algorithms to test chordality of graphs,
+test acyclicity of hypergraphs, and selectively reduce acyclic hypergraphs.
+\emph{SIAM Journal on Computing} 13(3):566--579, 1984.
+\href{https://doi.org/10.1137/0213035}{doi:10.1137/0213035}.
+\end{thebibliography}
+\end{document}

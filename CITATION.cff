@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this preprint, its formal proof, or the verification code, please cite this work."
+type: software
+title: "Pivot Gray codes for arbitrarily rooted spanning arborescences of chordal graphs"
+authors:
+  - family-names: "Wang"
+    given-names: "Yuanhongde"
+    orcid: "https://orcid.org/0009-0002-0915-1481"
+repository-code: "https://github.com/zianyan233/chordal-arborescence-pivot-gray-code"
+url: "https://github.com/zianyan233/chordal-arborescence-pivot-gray-code/blob/main/paper/main.pdf"
+date-released: 2026-12-13
+license: MIT
